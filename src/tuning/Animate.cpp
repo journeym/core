@@ -12,6 +12,7 @@
 
 #include <windows.h>
 #include <intrin.h>
+#include <xmmintrin.h>
 
 #include <vector>
 
@@ -29,11 +30,11 @@ namespace wxl::core::tuning
         FloatState state;
 #if defined(_M_IX86)
         uint16_t control = 0;
-        __asm__ volatile("fnstcw %0" : "=m"(control));
+        __asm { fnstcw control }
         state.control = control;
 #endif
         uint32_t mxcsr = 0;
-        __asm__ volatile("stmxcsr %0" : "=m"(mxcsr));
+        mxcsr = _mm_getcsr();
         state.mxcsr = mxcsr;
         return state;
     }
@@ -42,10 +43,10 @@ namespace wxl::core::tuning
     {
 #if defined(_M_IX86)
         const uint16_t control = static_cast<uint16_t>(state.control);
-        __asm__ volatile("fldcw %0" : : "m"(control));
+        __asm { fldcw control }
 #endif
         const uint32_t mxcsr = state.mxcsr;
-        __asm__ volatile("ldmxcsr %0" : : "m"(mxcsr));
+        _mm_setcsr(mxcsr);
     }
 
     // --- The pool ---------------------------------------------------------------------------------
@@ -82,7 +83,7 @@ namespace wxl::core::tuning
             uint32_t generation = pool.generation_;
             for (uint32_t spin = 0; generation == seen && spin < kSpins; ++spin)
             {
-                __asm__ volatile("pause");
+                _mm_pause();
                 generation = pool.generation_;
             }
             while (generation == seen)
@@ -140,7 +141,7 @@ namespace wxl::core::tuning
         Work(generation);
         for (uint32_t spin = 0; static_cast<uint32_t>(done_) < count; ++spin)
         {
-            if (spin < kSpins) __asm__ volatile("pause");
+            if (spin < kSpins) _mm_pause();
             else SwitchToThread();
         }
         // No job is left to claim: a late worker finds the cursor at the end, or a later batch's.

@@ -40,7 +40,7 @@ struct VsOut
 {
     float4 position : POSITION;
     float4 color    : COLOR0;
-    float3 line     : TEXCOORD0; ///< a line's: pixels across from its middle, half its drawn width, its softness
+    float3 lineData    : TEXCOORD0; ///< a line's: pixels across from its middle, half its drawn width, its softness
     float3 plane    : TEXCOORD1; ///< a surface's: its plane's x and y, a polygon's distance to its border
 };
 
@@ -69,7 +69,7 @@ VsOut DrawVs(VsIn input)
     float4      a    = Clip(Lifted(input.position, on));
     float4      b    = Clip(Lifted(input.other, on));
     const float side = fmod(input.data.x, 4.0) - 1.0;
-    float3      line = float3(0.0, 1.0, 0.0);
+    float3      lineData = float3(0.0, 1.0, 0.0);
     if (side != 0.0)
     {
         const float4 a0 = a;
@@ -89,21 +89,21 @@ VsOut DrawVs(VsIn input)
         const float  halfWidth = input.data.z * screen.z + 2.0 * soft * screen.z;
         const float2 offset    = (n * side - d * cap) * halfWidth;
         a.xy += offset / halfScreen * wa;
-        line = float3(side * halfWidth, halfWidth, soft * 4.0 * screen.z);
+        lineData = float3(side * halfWidth, halfWidth, soft * 4.0 * screen.z);
     }
     // A shadow's move on the screen, in half pixels at 1080 lines (y down).
     a.xy += float2(right, -down) * 8.0 * screen.z / (0.5 * screen.xy) * a.w;
     VsOut o;
     o.position = a;
     o.color    = float4(input.color.rgb, input.color.a * lift.z);
-    o.line     = line;
+    o.lineData    =  lineData;
     o.plane    = input.other;
     return o;
 }
 
-float4 DrawPs(float4 color : COLOR0, float3 line : TEXCOORD0) : COLOR0
+float4 DrawPs(float4 color : COLOR0, float3 lineData : TEXCOORD0) : COLOR0
 {
-    const float cover = line.z > 0.0 ? saturate((line.y - abs(line.x)) / line.z) : 1.0;
+    const float cover = lineData.z > 0.0 ? saturate((lineData.y - abs(lineData.x)) / lineData.z) : 1.0;
     return float4(color.rgb, color.a * cover);
 }
 
