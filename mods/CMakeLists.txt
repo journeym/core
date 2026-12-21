@@ -21,6 +21,15 @@ function(wxl_core_mod target id)
     endif()
     set_target_properties(${target} PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        LIBRARY_OUTPUT_DIRECTORY_DEBUG "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        LIBRARY_OUTPUT_DIRECTORY_RELEASE "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        LIBRARY_OUTPUT_DIRECTORY_MINSIZEREL "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${mod_dir}/bin/${WXL_CORE_ARCH_DIR}"
         CXX_STANDARD 20)
     target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}/include")
     target_compile_definitions(${target} PRIVATE ${WXL_CORE_DEFS})
